@@ -156,10 +156,30 @@ const spark='<path d="M41 2 42.5 6.5 47 8 42.5 9.5 41 14 39.5 9.5 35 8 39.5 6.50
 const svg=s=>`<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`,memo={};
 const make={c(x){const c=cols(x.n,x.id),p=pat(x.n);if(x.k==='fish')return fish[fishKind(x.n)](c,p);if(x.k==='bug')return bug[bugKind(x.n)](c,p);const k=shoreKind(x.n);return k==='iso'?bug.isopod(c):shore[k](c,k==='star'?x.n:p)},
  r(d){const f=(FOOD.find(([r])=>r.test(d.n.toLowerCase()))||[0,'#E9A15A'])[1];return dish[dishKind(d)](f)+(/dreamy|miracle/i.test(d.n)?spark:'')},
- f(x){return stem+bl[x.sp](FC[x.c]||'#ccc',F2[x.c])},n(x){return role[x.id]||''},k:cropIcon};
+ f(x){return stem+bl[x.sp](FC[x.c]||'#ccc',F2[x.c])},n(x){return role[x.id]||''},k:cropIcon,t(x){return wild[x.id]()}};
+/* wild plants */
+const crownOf=(c,tr='#96694A')=>P('M21 45 22 26H27L28 45Z',tr)+O(15,22,10,dk(c,.1))+O(33,22,10,dk(c,.1))+O(24,14,12,c)+O(24,24,10,c),fruits=(c,f,r=3.2)=>crownOf(c)+[[14,22],[24,13],[33,21],[24,27]].map(q=>O(q[0],q[1],r,f)).join('');
+const bush=(c,f,n=6)=>E(24,34,20,12,dk(c,.12))+O(15,27,10,c)+O(33,27,10,c)+O(24,22,11,c)+(f?[[14,27],[24,18],[34,26],[24,30],[10,36],[37,36]].slice(0,n).map(q=>O(q[0],q[1],3.6,f)+O(q[0],q[1],1.3,'#FFE9A8')).join(''):'');
+const shroom=(c,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P('M-5 0H5L6 18Q0 22-6 18Z','#FFF3DC')+P('M-16 2Q-15-15 0-15T16 2Q0 7-16 2Z',c)+'</g>';
+const blades=(n,c,h)=>Array.from({length:n},(_,i)=>{const r=(i-(n-1)/2)*(130/n);return P('M-4 0Q-3 -'+h*.6+' 0 -'+h+' 3 -'+h*.6+' 4 0Z',i%2?c:dk(c,.14),`transform="translate(24 43) rotate(${r})"`)}).join('');
+const wild={ginkgo:()=>crownOf('#F4C53A'),fir:()=>P('M21 38H27V46H21Z','#7A5540')+P('M24 2 38 22H31L42 39H6L17 22H10Z','#3F8F62')+P('M24 2 31 12Q24 17 17 12Z','#62B384'),'apple-tree':()=>fruits('#6DB356','#DE4A4F'),shrub:()=>bush('#6DB356'),'gardenia-bush':()=>bush('#5EA35A','#FFFDF5'),
+ bamboo:()=>[14,24,34].map((x,i)=>S(`M${x} 46V${4+i%2*5}`,i%2?'#6FB55A':'#8CCB63',5.5)+[16,27,38].map(y=>S(`M${x-3} ${y+i*2}H${x+3}`,'#4D8C46',1.6)).join('')).join('')+E(8,10,7,2.6,'#5DAE56','transform="rotate(28 8 10)"')+E(41,12,7,2.6,'#5DAE56','transform="rotate(-28 41 12)"'),
+ 'azalea-bush':()=>bush('#5EA35A','#EE6FA6'),'plum-tree':()=>fruits('#5EA35A','#8A56C2'),'hexian-flower-tree':()=>fruits('#F7B4CF','#FFE4EE',2.6),'taffean-flower-tree':()=>fruits('#EE6A35','#FFC95C',2.6),
+ 'baobab-tree':()=>P('M14 46Q19 34 15 20H33Q29 34 34 46Z','#B98357')+S('M17 21 9 12M24 20V9M31 21 39 12','#B98357',4)+E(9,11,8,5.500,'#7DB457')+E(24,7,9,5.5,'#8CCB63')+E(39,11,8,5.5,'#7DB457'),
+ 'dragon-blood-tree':()=>P('M21 46 22 26H26L27 46Z','#96694A')+S('M24 30 10 19M24 30 38 19M24 30V18','#96694A',3)+P('M2 20Q6 5 24 5T46 20Q24 26 2 20Z','#3F9A5C')+P('M2 20Q24 26 46 20 24 16 2 20Z','#2F7A49'),
+ 'mango-tree':()=>fruits('#5EA35A','#F6A52C',3.8),'avocado-tree':()=>fruits('#7DBB5B','#3B6B3A',3.8),cactus:()=>S('M12 20V26Q12 31 24 31M37 14V22Q37 27 24 27','#4FA36A',7)+S('M24 44V10','#5DB37A',12)+S('M21 14V38M27 14V38','#3F8A58',1.4)+O(24,4.500,3.6,'#F0587A')+O(12,17,2.8,'#F0587A')+O(37,11,2.8,'#F0587A'),
+ 'welcoming-pine':()=>S('M22 46Q30 36 23 27T27 12','#7A5540',5)+S('M24 28 10 24','#7A5540',3)+E(12,22,11,5,'#3F8F62')+E(33,20,13,5.5,'#4FA374')+E(26,10,12,5.5,'#62B384')+O(20,8,1.5,'#fff')+O(34,18,1.5,'#fff')+O(10,20,1.5,'#fff'),
+ 'agave-plant':()=>blades(7,'#6FB7A0',34),'desert-rose-shrub':()=>P('M14 45Q10 32 22 30L16 18H21L25 28 30 16H35L29 31Q38 34 34 45Z','#B08C74')+[[17,15],[32,13],[25,22]].map(q=>O(q[0],q[1],5.5,'#EE5F8D')+O(q[0],q[1],2,'#FFE0EA')).join(''),
+ 'bird-of-paradise-bush':()=>blades(5,'#4FA36A',26)+S('M24 42V20','#5C9A55',3)+P('M12 20Q24 14 40 19 26 25 12 20Z','#5B6B52')+P('M22 18 18 3 27 16ZM27 18 30 2 33 17Z','#F28A2E')+P('M29 18 42 9 34 19Z','#4A68D8'),
+ 'heavenly-bamboo-shrub':()=>blades(7,'#7DB457',30)+[[16,18],[20,14],[24,18],[28,13],[32,18],[22,22],[28,22]].map(q=>O(q[0],q[1],2.9,'#D9363E')).join(''),
+ 'shiitake-mushroom':()=>shroom('#96603C',24,22,1.2)+[[15,16],[24,11],[32,17]].map(q=>O(q[0],q[1],1.8,'#D9A87C')).join(''),
+ 'enoki-mushroom':()=>[[12,16],[19,9],[27,7],[35,14]].map(([x,y])=>S(`M24 46Q${x} 34 ${x} ${y}`,'#FFF3DC',3.4)+S(`M24 46Q${x} 34 ${x} ${y}`,'#E8D3A6',.8)+E(x,y,5,4,'#F6E2B0')).join('')+P('M16 40H32V47H16Z','#D9BE8A'),
+ 'oyster-mushroom':()=>P('M20 46Q22 34 14 26H36Q28 36 29 46Z','#FFF3DC')+P('M4 24Q4 8 20 9 30 2 38 11 47 16 43 26 24 34 4 24Z','#A9A3B8')+P('M4 24Q24 34 43 26 24 26 4 24Z','#D8D3E2'),
+ wildgrass:()=>blades(9,'#8CCB63',36)};
 window.PPIcon=(t,x)=>memo[t+x.id]??=svg(make[t](x));
 window.PPApps={
  today:()=>svg(rot(8,()=>S('M24 7V2','#F28A2E',4))+O(24,24,13,'#FFCB52')+O(20,22,1.7,'#7A4B32')+O(28,22,1.7,'#7A4B32')+S('M20 27q4 4 8 0','#7A4B32',2)),
+ wild:()=>svg(wild['apple-tree']()),
  cook:()=>svg(S('M36 25H47','#6B4634',5)+E(20,27,18,14,'#4B4468')+E(20,25,18,13,'#6D6A93')+E(20,25,14,10,'#4B4468')+P('M8 25Q9 17 18 17 24 13 29 19 34 26 27 31 18 35 12 31 8 29 8 25Z','#fff')+O(19,24,5.5,'#F6B92E')+S('M12 9q-3-3 0-6M20 8q-3-3 0-6M28 9q-3-3 0-6','#fff',2.2)),
  codes:()=>svg(P('M4 20H44V44H4Z','#E94B5F')+P('M2 13H46V22H2Z','#F2707F')+P('M20 13H28V44H20Z','#FFCB52')+P('M24 13Q10 13 11 6 14 0 24 13ZM24 13Q38 13 37 6 34 0 24 13Z','#F6B92E')),
  goals:()=>svg(S('M11 45V5','#96694A',4)+P('M13 6Q24 1 32 7T45 7V27Q38 31 30 26T13 27Z','#DE4A4F')+P('M28 9.5 30.5 14.5 36 15.2 32 19 33 24.5 28 22 23 24.5 24 19 20 15.2 25.5 14.500Z','#FFE28A')),
