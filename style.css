@@ -141,3 +141,4 @@ body[data-at=home] #toast{bottom:auto;top:calc(1rem + env(safe-area-inset-top))}
 :root{--shine:linear-gradient(120deg,#ffd9ec,#ffeeb8 28%,#c9f7dd 52%,#c4e6ff 76%,#e2d2ff)}.don.rad[aria-pressed=true]{background:var(--shine);border-color:#a58be0;color:#2B2354}
 .row.radiant .pic{border-color:transparent;background:linear-gradient(var(--disc),var(--disc)) padding-box,conic-gradient(#ff9ccb,#ffd873,#8fe8b4,#83c8ff,#b99cff,#ff9ccb) border-box}.them.rad::after{content:'✦';position:absolute;right:-5px;top:-8px;font-size:.8rem;color:#8a63d8}.them.rad{position:relative}
 .filters .xf{display:none}.filters.open .xf{display:flex}.filters [data-more]{border:1.5px solid var(--line)}
+.duet{display:grid;gap:.35rem}.them.mine,.tile em.mine{background:var(--me)}.tile em.mine{bottom:auto;top:-2px}
