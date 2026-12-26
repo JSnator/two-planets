@@ -158,6 +158,10 @@ const make={c(x){const c=cols(x.n,x.id),p=pat(x.n);if(x.k==='fish')return fish[f
  r(d){const f=(FOOD.find(([r])=>r.test(d.n.toLowerCase()))||[0,'#E9A15A'])[1];return dish[dishKind(d)](f)+(/dreamy|miracle/i.test(d.n)?spark:'')},
  f(x){return stem+bl[x.sp](FC[x.c]||'#ccc',F2[x.c])},n(x){return role[x.id]||''},k:cropIcon};
 window.PPIcon=(t,x)=>memo[t+x.id]??=svg(make[t](x));
-const g=s=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
-window.PPNav={creatures:g('<path d="M2 12q6-8 13-4l6-4q-2 8 0 16l-6-4q-7 4-13-4z"/><path d="M7 11h.01"/>'),dishes:g('<path d="M3 11h18q-1 9-7 9h-4q-6 0-7-9zM9 7q-2-2 0-4M15 7q-2-2 0-4"/>'),flowers:g('<circle cx="12" cy="9" r="2.5"/><path d="M12 6.500q-3-5 0-5t0 5M14.5 8.500q5-3 5 0t-5 0M9.5 8.500q-5-3-5 0t5 0M13.5 11q3 4 1 5t-3-4M10.5 11q-3 4-1 5M12 12v10"/>'),crops:g('<path d="M12 22V11M12 14Q4 14 4 6q8 0 8 8zM12 11q0-8 8-8 0 8-8 8zM5 22h14"/>'),shops:g('<path d="M4 9v11h16V9M3 9l2-6h14l2 6q-3 4-6 0-3 4-6 0-3 4-6 0zM10 20v-5h4v5"/>'),neighbors:g('<path d="M12 20Q3 14 3 8.500T8 4q3 0 4 3 1-3 4-3 5 0 5 4.500T12 20z"/>'),items:g('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),daily:g('<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 2v5M16 2v5M8.5 14l2.5 2.5 5-5"/>'),more:g('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>')};
+window.PPApps={
+ shops:()=>svg(P('M7 22H41V44H7Z','#FFF3DC')+P('M20 30H29V44H20Z','#96694A')+P('M11 27H17V34H11ZM32 27H38V34H32Z','#86C5F4')+P('M5 6H43L46 19H2Z','#DE4A4F')+P('M13 6H20L19 19H11ZM28 6H35L37 19H29Z','#FFF3DC')+[7,15.5,24,32.5,41].map((x,i)=>O(x,19,4.5,i%2?'#FFF3DC':'#DE4A4F')).join('')),
+ lists:()=>svg(`<rect x="7" y="6" width="34" height="39" rx="5" fill="#FFF9EC"/>`+`<rect x="16" y="2" width="16" height="8" rx="3" fill="#96694A"/>`+S('M12 18l2 2 4-4','#0B726E',2.5)+S('M22 18H35M12 38H30','#CDBFA5',2.5)+P('M12 26Q12 22 16 22H32Q36 22 36 26V31H12Z','#F08A72')+P('M10 27Q14 25 14 30H34Q34 25 38 27V34H10Z','#DE6A5A')),
+ neighbors:()=>svg(P('M24 43Q4 29 4 17 5 7 14 7 21 7 24 14 27 7 34 7 43 7 44 17 44 29 24 43Z','#F0587A')+E(14,15,4,3,'#FBB4C5','transform="rotate(-35 14 15)"')),
+ items:()=>svg(P('M4 15 24 5 44 15 24 25Z','#E9B873')+P('M4 15 24 25V45L4 35Z','#C98A4B')+P('M44 15 24 25V45L44 35Z','#A96F38')+P('M13 10.5 33 20.500V28L28 30.500V23L8.5 13Z','#FFF3DC')),
+ settings:()=>svg(rot(8,()=>P('M20 12 21.5 3H26.500L28 12Z','#EEF1FC'))+O(24,24,14.5,'#EEF1FC')+O(24,24,6.5,'#6D6A93'))};
 })();
