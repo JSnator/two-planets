@@ -159,6 +159,7 @@ const make={c(x){const c=cols(x.n,x.id),p=pat(x.n);if(x.k==='fish')return fish[f
  f(x){return stem+bl[x.sp](FC[x.c]||'#ccc',F2[x.c])},n(x){return role[x.id]||''},k:cropIcon};
 window.PPIcon=(t,x)=>memo[t+x.id]??=svg(make[t](x));
 window.PPApps={
+ planner:()=>svg(E(24,36,20,8,'#F3DFA9')+E(24,33.5,17,6.5,'#7CC466')+P('M10 33V22H25V33Z','#FFF3DC')+P('M7 23 17.500 12 28 23Z','#E8705F')+P('M15 33V26H20V33Z','#4F86C6')+P('M34 34V24H37V34Z','#96694A')+O(35.500,19,7.5,'#3F9A5C')),
  shops:()=>svg(P('M7 22H41V44H7Z','#FFF3DC')+P('M20 30H29V44H20Z','#96694A')+P('M11 27H17V34H11ZM32 27H38V34H32Z','#86C5F4')+P('M5 6H43L46 19H2Z','#DE4A4F')+P('M13 6H20L19 19H11ZM28 6H35L37 19H29Z','#FFF3DC')+[7,15.5,24,32.5,41].map((x,i)=>O(x,19,4.5,i%2?'#FFF3DC':'#DE4A4F')).join('')),
  lists:()=>svg(`<rect x="7" y="6" width="34" height="39" rx="5" fill="#FFF9EC"/>`+`<rect x="16" y="2" width="16" height="8" rx="3" fill="#96694A"/>`+S('M12 18l2 2 4-4','#0B726E',2.5)+S('M22 18H35M12 38H30','#CDBFA5',2.5)+P('M12 26Q12 22 16 22H32Q36 22 36 26V31H12Z','#F08A72')+P('M10 27Q14 25 14 30H34Q34 25 38 27V34H10Z','#DE6A5A')),
  neighbors:()=>svg(P('M24 43Q4 29 4 17 5 7 14 7 21 7 24 14 27 7 34 7 43 7 44 17 44 29 24 43Z','#F0587A')+E(14,15,4,3,'#FBB4C5','transform="rotate(-35 14 15)"')),
