@@ -57,7 +57,7 @@ V.codes=()=>{const l=codes().sort((a,b)=>(left(a)<=0)-(left(b)<=0)||redeemed(me(
 
 /* ---------- sets, goals, celebrations ---------- */
 const cs=f=>D.creatures.filter(f).map(c=>['c',c.id]),ks=f=>CROPS.filter(f).map(x=>['k',x.id]);
-const SETS=[['fish','All fish',cs(c=>c.k==='fish'),2],['bug','All bugs',cs(c=>c.k==='bug'),2],['shore','All shore-dwellers',cs(c=>c.k==='shore'),2],['winter','Winter creatures',cs(c=>c.s.includes('Winter'))],['spring','Spring creatures',cs(c=>c.s.includes('Spring'))],['summer','Summer creatures',cs(c=>c.s.includes('Summer'))],['weather','Rain and snow creatures',cs(c=>c.w)],['night','Night creatures',cs(c=>c.h[0]===18)],['stellar','Stellar creatures',cs(c=>c.q==='Stellar')],
+const SETS=[['fish','All fish',cs(c=>c.k==='fish'),2],['bug','All bugs',cs(c=>c.k==='bug'),2],['shore','All shore-dwellers',cs(c=>c.k==='shore'),2],['winter','Winter creatures',cs(c=>c.s.includes('Winter'))],['spring','Spring creatures',cs(c=>c.s.includes('Spring'))],['summer','Summer creatures',cs(c=>c.s.includes('Summer'))],['snowfall','Snowfall event creatures',cs(c=>c.ev),1],['weather','Rain and snow creatures',cs(c=>c.w)],['night','Night creatures',cs(c=>c.h[0]===18)],['stellar','Stellar creatures',cs(c=>c.q==='Stellar')],
  ...['Hexia','Taffeh','Starsea'].map(r=>['r-'+r,r+' creatures',cs(c=>c.r.startsWith(r))]),['dishes','All dishes',D.dishes.map(d=>['r',d.id]),2],...['Blender','Cooking Pot','Oven','Miracle Feast'].map(s=>['st-'+s,s+' dishes',D.dishes.filter(d=>d.st===s).map(d=>['r',d.id]),1]),['flowers','All flowers',BLOOM.map(b=>['f',b.id]),2],...FL.map(s=>['fl-'+s.id,`Every ${s.n} colour`,BLOOM.filter(b=>b.sp===s.id).map(b=>['f',b.id]),1]),
  ['crops','All crop variants',ks(()=>1),2],['dream','All Dreamcrowns',ks(x=>x.gg==='dream'),1],['crown','All Radiant Crowns',ks(x=>x.gg==='crown'),1],...CR.map(c=>['cr-'+c.id,`Every ${c.n} variant`,ks(x=>x.c===c),1]),['wild','All wild plants',WILD.map(x=>['t',x.id]),2]].map(([id,n,l,w])=>({id,n,l,w:w||0}));
 const SET=Object.fromEntries(SETS.map(s=>[s.id,s])),got=(p,s)=>s.l.filter(([t,i])=>has(p,t,i,'got')).length;
@@ -135,7 +135,7 @@ function layout(words){const h0=w=>w.y1-w.y0,seg=[];for(const line of words){let
   const heads=[],used=new Set,hits=[];let page=null;
   for(const a of seg){const m=a.t.match(/^(.*?)\s*[({[]?([0-9OolI]{1,3})\s*[\/|]\s*([0-9OoSs]{1,3})\D*$/);let name=m&&m[1],n=m&&m[2],o=m&&m[3];
     if(m&&norm(name).length<3){const l=seg.filter(b=>b!==a&&b.x1<=a.x0+4&&a.x0-b.x1<h0(a)*3&&Math.abs((b.y0+b.y1)/2-(a.y0+a.y1)/2)<h0(a)*.7).sort((p,q)=>q.x1-p.x1)[0];if(l){name=l.t;used.add(l)}}
-    if(m){used.add(a);const g=norm(name).split(' ').filter(x=>x.length>2).join(' '),k=[...CROPN.keys(),...SPN.keys()].find(x=>x===g||g.length>4&&dist(x,g,1)<=1);const num=x=>+x.replace(/[Oo]/g,0).replace(/[lI]/g,1).replace(/[Ss]/g,5);if(!page&&/^(dishes|crops|flowers|plants|forageables)$/.test(g.split(' ').pop()||''))page={kind:g.split(' ').pop(),n:num(n),o:num(o),y:(a.y0+a.y1)/2};if(k)heads.push({k,crop:CROPN.get(k),sp:SPN.get(k),n:num(n),o:num(o),y:a.y1,box:{y0:a.y0,y1:a.y1,x1:a.x1}})}}
+    if(m){used.add(a);const g=norm(name).split(' ').filter(x=>x.length>2).join(' '),k=[...CROPN.keys(),...SPN.keys()].find(x=>x===g||g.length>4&&dist(x,g,1)<=1);const num=x=>+x.replace(/[Oo]/g,0).replace(/[lI]/g,1).replace(/[Ss]/g,5);if(!page&&/^(dishes|crops|flowers|plants|forageables|creatures)$/.test(g.split(' ').pop()||''))page={kind:g.split(' ').pop(),n:num(n),o:num(o),y:(a.y0+a.y1)/2};if(k)heads.push({k,crop:CROPN.get(k),sp:SPN.get(k),n:num(n),o:num(o),y:a.y1,box:{y0:a.y0,y1:a.y1,x1:a.x1}})}}
   const near=(a,b)=>{const h=Math.max(h0(a),h0(b)),cx=v=>(v.x0+v.x1)/2;return b.y0>a.y0+h*.5&&b.y0-a.y1<h*.7&&Math.abs(cx(a)-cx(b))<Math.max(a.x1-a.x0,b.x1-b.x0)*.4};
   for(const a of seg)if(!used.has(a))for(const b of seg)if(b!==a&&!used.has(b)&&near(a,b)){const r=whole(a.t.replace(/-$/,'')+' '+b.t);if(r&&r.d.w>1){hits.push({...r,at:{...a,x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1)}});used.add(a);used.add(b);break}}
   for(const a of seg)if(!used.has(a)){const r=whole(a.t);if(r){hits.push({...r,at:a});used.add(a)}}
@@ -156,7 +156,7 @@ const LIVELY=.195;
 const files2=(...l)=>Promise.all(l.map(src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(Error('load'));document.head.append(s)})));
 let eye=null;const vision=()=>eye||=files2('vision.js','dishes.fp.js').then(()=>window.TPVision).catch(e=>{eye=null;throw e});
 const DISH=new Map(D.dishes.map(d=>[d.n,d]));
-const KIND={dishes:'r',crops:'k',flowers:'f',plants:'t',forageables:'t'};
+const KIND={dishes:'r',crops:'k',flowers:'f',plants:'t',forageables:'t',creatures:'c'};
 async function read(files){const say=async t=>{S.busy=t;const e=$('#scanstate b');if(e)e.textContent=t;await new Promise(r=>setTimeout(r,30))};S.found=null;S.notes=[];S.total=null;S.unseen=[];const got=new Map,heads=new Map;let locked=0;
   /* f: the field to set, c: what the colour says */
   const put=(t,x,sure,f='got',c=1)=>{const key=[t,x.id,f].join('|'),o=got.get(key)||{key,t,x,f,sure:false,on:0,grey:0,blind:0};if(c===1){o.on++;o.sure||=sure}else if(c===0)o.grey++;else o.blind++;got.set(key,o)};
@@ -171,7 +171,8 @@ async function read(files){const say=async t=>{S.busy=t;const e=$('#scanstate b'
      if(page?.kind==='dishes'&&page.n<=page.o&&page.o>99)S.total=page.n;
      colours(im,hits,page?.y);
      const best=new Map;for(const h of hits){const id=h.d.t+'|'+h.d.x.id,o=best.get(id);if(!o||(h.c??-1)>(o.c??-1)||h.c===o.c&&h.e<o.e)best.set(id,h)}
-     for(const h of best.values())put(h.d.t,h.d.x,h.e/h.d.s.length<=.12,'got',h.c);
+     for(const h of best.values())/* a creature shows its name only once it is caught, and many are pale, so colour says nothing there */
+       put(h.d.t,h.d.x,h.e/h.d.s.length<=.12,'got',h.d.t==='c'?1:h.c);
      out.flatMap(o=>o.heads).forEach(h=>{if(h.n<=h.o&&h.o<=9)heads.set(h.k,h)})}
    for(const m of got.values()){m.val=m.on>0||m.t!=='r'||!m.grey;if(!m.on||m.grey)m.sure=false;if(!m.on&&m.grey&&m.t==='r')m.sure=true}
    for(const h of heads.values()){const mine=[...got.values()].filter(g=>h.crop?g.t==='k'&&g.x.c===h.crop&&g.x.gg!=='crown':g.t==='f'&&g.x.s===h.sp),name=(h.crop||h.sp).n;if(mine.length<h.n)S.notes.push(`${name}: the game shows ${h.n}, ${mine.length?`only ${mine.length}`:'none'} could be read. Scroll until the names are visible`);else if(mine.length===h.n)mine.forEach(g=>g.sure=true)}

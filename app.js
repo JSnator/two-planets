@@ -56,8 +56,8 @@ const match=(...s)=>{const q=(F.q||'').toLowerCase().trim();return !q||s.join(' 
 
 function row(t,x,meta){const id=x.id,g=has(me(),t,id,'got'),d=has(me(),t,id,'don'),og=has(other(),t,id,'got'),od=has(other(),t,id,'don'),verb={c:'caught',r:'cooked',f:'grown',t:'found'}[t],o=nm(other());
   return `<li class="row" data-row="${t}|${id}"><button class="pic" data-act="got" aria-pressed="${g}" aria-label="${esc(x.n)} ${verb}">${ICON(t,x)}<i>${CHECK}</i></button><div><span class="n">${esc(x.n)}</span>${meta}</div><div class="side"><span class="them ${og?'on':''} ${od?'star':''}" role="img" aria-label="${og?esc(o)+' '+(od?'donated':verb)+' this':''}" title="${og?esc(o)+' '+(od?'donated':verb)+' this':''}">${esc([...o][0])}</span>${t==='c'?`<button class="don" data-act="don" aria-pressed="${d}" aria-label="${esc(x.n)} donated">Donated</button>`:t==='r'?`<button class="don" data-act="rec" aria-pressed="${has(me(),t,id,'rec')}" aria-label="${esc(x.n)} recipe learned">Recipe</button>`:''}</div></li>`}
-const cMeta=c=>{const w=[];if(c.h[0]===6)w.push('06:00 to 18:00');if(c.h[0]===18)w.push('18:00 to 06:00');if(c.s.length)w.push(c.s.join(' or ').toLowerCase());if(c.w)w.push('in '+c.w.toLowerCase());
-  return `<small>${esc([c.r,...c.x].join(', '))}</small><small>${esc((x=>x[0].toUpperCase()+x.slice(1))(w.length?w.join(', '):'any time'))}. ${c.q}, sells from ${c.p}</small>`};
+const cMeta=c=>{const w=[],ev=c.ev?`<small class="ev">❄ ${c.ev} event</small>`:'';if(c.h[0]===6)w.push('06:00 to 18:00');if(c.h[0]===18)w.push('18:00 to 06:00');if(c.s.length)w.push(c.s.join(' or ').toLowerCase());if(c.w)w.push('in '+c.w.toLowerCase());
+  return ev+`<small>${esc([c.r,...c.x].join(', '))}</small><small>${esc((x=>x[0].toUpperCase()+x.slice(1))(w.length?w.join(', '):'any time'))}. ${c.q}, sells from ${c.p}</small>`};
 const dMeta=d=>`<small>${esc(d.i||'Ingredients not listed')}</small><small>${d.st}${d.lv?`, chef level ${d.lv}`:''}${d.sec?', secret recipe':''}. ${d.q}, ${esc(d.u)}</small>`;
 const mini=b=>`<span class="mini">${ICON('f',b)}${esc(b.c)}</span>`;
 function steps(id,out=[]){const b=BY[id];if(!b.a||out.includes(b))return out;steps(b.a,out);steps(b.b,out);out.push(b);return out}
@@ -71,8 +71,10 @@ let shown=[];
 const DISHG=['Stir-Fry','Stew','Grilled Dish','Soup','Dessert','Drink','Fried Food','Main Dish','Miracle Feast'];
 const pool=()=>L.tab==='creatures'?D.creatures.filter(c=>c.k===L.kind):D.dishes,pt=()=>L.tab==='creatures'?'c':'r';
 const groups=()=>{if(L.tab==='dishes')return DISHG;const n={};pool().forEach(x=>n[x.g]=(n[x.g]||0)+1);return Object.keys(n).sort((a,b)=>n[b]-n[a]||(a<b?-1:1))};
-const inGrp=g=>{const l=pool().filter(x=>x.g===g);return `${l.filter(x=>has(me(),pt(),x.id,'got')).length}/${l.length}`};
-const grpBar=()=>`<div class="grps" role="group" aria-label="Group"><button data-grp="" aria-pressed="${!F.grp}">All</button>${groups().map(g=>`<button data-grp="${g}" aria-pressed="${F.grp===g}">${g} <small data-gn="${g}">${inGrp(g)}</small></button>`).join('')}</div>`;
+/* event creatures belong to their kind and to the event */
+const EVENT='Snowfall event',ofGrp=(x,g)=>g===EVENT?!!x.ev:x.g===g;
+const inGrp=g=>{const l=pool().filter(x=>ofGrp(x,g));return `${l.filter(x=>has(me(),pt(),x.id,'got')).length}/${l.length}`};
+const grpBar=()=>`<div class="grps" role="group" aria-label="Group"><button data-grp="" aria-pressed="${!F.grp}">All</button>${[...(L.tab==='creatures'?[EVENT]:[]),...groups()].map(g=>`<button data-grp="${g}" aria-pressed="${F.grp===g}">${g===EVENT?'❄ ':''}${g} <small data-gn="${g}">${inGrp(g)}</small></button>`).join('')}</div>`;
 const grpCounts=()=>document.querySelectorAll('[data-gn]').forEach(e=>e.textContent=inGrp(e.dataset.gn));
 const ready=b=>b.a&&!has(me(),'f',b.id,'got')&&has(me(),'f',b.a,'got')&&has(me(),'f',b.b,'got');
 function flowerList(){const l=BLOOM.filter(b=>(F.who==='ready'?ready(b):whoOk('f',b.id))&&match(b.n,b.a?BY[b.a].c+' '+BY[b.b].c:'',b.s.src)&&(!F.species||b.sp===F.species));shown=l.map(b=>['f',b]);
@@ -91,7 +93,7 @@ const any=(t,x)=>t==='k'?tile(x):row(t,x,metaOf[t](x));
 function wildList(){const l=WILD.filter(x=>whoOk('t',x.id)&&match(x.n,x.k,x.o,x.g)&&(!F.group||x.k===F.group)&&(!F.from||x.o===F.from));shown=l.map(x=>['t',x]);if(!l.length)return '<p class="empty">Nothing matches these filters. Clear the search or choose Everything.</p>';
   return [['Trees',['Tree','Fruit tree']],['Shrubs',['Shrub']],['Forageables',['Mushroom','Grass']]].map(([h,ks])=>{const m=l.filter(x=>ks.includes(x.k));return m.length?`<section class="sp"><h3>${h}</h3><ul class="rows">${m.map(x=>row('t',x,tMeta(x))).join('')}</ul></section>`:''}).join('')}
 function listHtml(){if(L.tab==='crops')return cropList();if(L.tab==='wild')return wildList();if(L.tab==='flowers')return flowerList();if(L.tab==='creatures'){const h=serverNow().getUTCHours();
-   shown=D.creatures.filter(c=>c.k===L.kind&&(!F.grp||c.g===F.grp)&&whoOk('c',c.id)&&match(c.n,c.g,c.r,...c.x)&&(!F.now||(c.h[0]<c.h[1]?h>=c.h[0]&&h<c.h[1]:h>=c.h[0]||h<c.h[1]))&&(!F.season||!c.s.length||c.s.includes(F.season))&&(!F.weather||!c.w||c.w===F.weather)&&(!F.region||c.r.startsWith(F.region)||c.r==='All Regions')&&(!F.rarity||c.q===F.rarity)).map(x=>['c',x])}
+   shown=D.creatures.filter(c=>c.k===L.kind&&(!F.grp||ofGrp(c,F.grp))&&whoOk('c',c.id)&&match(c.n,c.g,c.ev?EVENT:'',c.r,...c.x)&&(!F.now||(c.h[0]<c.h[1]?h>=c.h[0]&&h<c.h[1]:h>=c.h[0]||h<c.h[1]))&&(!F.season||!c.s.length||c.s.includes(F.season))&&(!F.weather||!c.w||c.w===F.weather)&&(!F.region||c.r.startsWith(F.region)||c.r==='All Regions')&&(!F.rarity||c.q===F.rarity)).map(x=>['c',x])}
   else shown=D.dishes.filter(d=>(!F.grp||d.g===F.grp)&&whoOk('r',d.id)&&match(d.n,d.g,d.i)&&(!F.station||d.st===F.station)&&(!F.rarity||d.q===F.rarity)).map(x=>['r',x]);
   const todo=shown.filter(([t,x])=>!has(me(),t,x.id,'got')).length;
   return `<div class="bar"><span>${shown.length} shown</span>${todo?`<button class="quiet" data-act="bulk">Mark these ${todo} as ${L.tab==='creatures'?'caught':'cooked'}</button>`:''}</div>`+(shown.length?groups().map(g=>{const m=shown.filter(([,x])=>x.g===g);return m.length?`<section class="sp"><h3>${g}<small data-gn="${g}">${inGrp(g)}</small></h3><ul class="rows">${m.map(([t,x])=>row(t,x,metaOf[t](x))).join('')}</ul></section>`:''}).join(''):'<p class="empty">Nothing matches these filters. Clear the search or choose Everything.</p>')}
