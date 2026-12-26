@@ -4,12 +4,12 @@ const K='twoplanets', load=(k,d)=>{try{return JSON.parse(localStorage.getItem(K+
 const save=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{return false}};
 let S=load(':data',{}), dirty=new Set(load(':dirty',[])), cfg=load(':sync',null), subs=[], statusSubs=[];
 let es=null, ready=false, status=cfg?'connecting':'off', timer=0, retry=0, pushing=false, gen=0, saveT=0;
-const emit=ks=>subs.forEach(f=>f(ks)), set=s=>{status=s;statusSubs.forEach(f=>f())};
+const emit=(ks,local)=>subs.forEach(f=>f(ks,local)), set=s=>{status=s;statusSubs.forEach(f=>f())};
 function persist(){clearTimeout(saveT);saveT=0;save(':data',S)&&save(':dirty',[...dirty])||set('full')}
 const newer=(a,b)=>!b||a.t>b.t||(a.t===b.t&&JSON.stringify(a.v)>JSON.stringify(b.v));
 const ok=e=>e&&typeof e.t==='number'&&['string','number','boolean'].includes(typeof e.v);
 const goodKey=k=>/^[^.$#\[\]\/]{1,200}$/.test(k)&&k!=='__proto__';
-function put(obj){const ks=Object.keys(obj);for(const k of ks){S[k]={v:obj[k],t:Math.max(Date.now(),(S[k]?.t||0)+1)};if(cfg)dirty.add(k)}persist();emit(ks);if(cfg){set(status);clearTimeout(timer);timer=setTimeout(push,300)}}
+function put(obj){const ks=Object.keys(obj);for(const k of ks){S[k]={v:obj[k],t:Math.max(Date.now(),(S[k]?.t||0)+1)};if(cfg)dirty.add(k)}persist();emit(ks,true);if(cfg){set(status);clearTimeout(timer);timer=setTimeout(push,300)}}
 function merge(remote){const ch=[];for(const k in remote){const r=remote[k];if(!ok(r)||!goodKey(k))continue;const l=S[k];
   if(newer(r,l)){S[k]={v:r.v,t:r.t};dirty.delete(k);ch.push(k)}else if(newer(l,r))dirty.add(k);else dirty.delete(k)}
   if(ch.length)emit(ch);clearTimeout(saveT);saveT=setTimeout(persist,200)}
