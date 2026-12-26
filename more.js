@@ -19,7 +19,7 @@ const inDays=d=>d===0?'today':d===1?'tomorrow':`in ${d} days`;
 const leaving=()=>Date.now()<SEASON_END?LEAVING.map(id=>D.neighbors.find(n=>n.id===id)).filter(n=>n&&bond(me(),n.id)<2):[];
 /* the partner already grows a parent I am missing */
 function helpful(){const out=[],seen=new Set();for(const b of BLOOM){if(!b.a||has(me(),'f',b.id,'got'))continue;const miss=[...new Set([b.a,b.b])].filter(x=>!has(me(),'f',x,'got'));if(miss.length===1&&has(other(),'f',miss[0],'got')&&!seen.has(miss[0])){seen.add(miss[0]);out.push({have:BY[miss[0]],make:b})}}return out}
-const codes=()=>[...window.PP_CODES.map(c=>({...c,key:''})),...jsons('g|').map(([key,c])=>({...c,key}))];
+const codes=()=>[...window.PP_CODES.map(c=>({...c,key:''})),...jsons('y|').map(([key,c])=>({...c,key}))];
 const left=c=>c.e?Date.parse(c.e)-Date.now():Infinity,redeemed=(p,c)=>!!Store.get(k(p,'g',c.c,'got'),false);
 const urgent=()=>codes().filter(c=>!redeemed(me(),c)&&left(c)>0&&left(c)<7*DAY).sort((a,b)=>left(a)-left(b));
 const until=c=>{const m=left(c);return m<=0?'Expired':m===Infinity?'No end date known':m<DAY?`Ends in ${Math.ceil(m/36e5)} h`:`Ends ${new Date(c.e).toLocaleDateString('en',{day:'numeric',month:'short'})}`};
@@ -160,7 +160,7 @@ main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if('dismiss'in s){S.found=null;render()}
   else if('accept'in s){const o={};S.found.filter(m=>!S.off.has(m.key)&&!has(me(),m.t,m.x.id,'got')).forEach(m=>o[k(me(),m.t,m.x.id,'got')]=true);const n=Object.keys(o).length;S.found=null;Store.put(o);render();toast(`${n} marked as collected`,()=>Store.put(Object.fromEntries(Object.keys(o).map(x=>[x,false]))))}});
 main.addEventListener('change',e=>{const m=e.target.dataset.m;if(e.target.id==='shots'){const f=[...e.target.files];if(f.length)read(f);return}if(!m)return;const v=e.target.value;if(m==='season'||m==='weather'){L[m]=v;saveL()}else{B[m.slice(2)]=v;if(m==='b-sp')B.col=BLOOM.find(x=>x.sp===v).id.split('~')[1];setBrush()}render();$(`[data-m="${m}"]`)?.focus({preventScroll:true})});
-function submit(form){const f=new FormData(form),t=form.dataset.form;if(t==='code'){const c=f.get('c').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return;if(codes().some(x=>x.c===c)){toast('That code is already on the list');return}Store.put({['g|'+uid()]:JSON.stringify({c,r:f.get('r').trim(),e:f.get('e')?f.get('e')+'T23:59+08:00':''})});toast(c+' added')}
+function submit(form){const f=new FormData(form),t=form.dataset.form;if(t==='code'){const c=f.get('c').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return;if(codes().some(x=>x.c===c)){toast('That code is already on the list');return}Store.put({['y|'+uid()]:JSON.stringify({c,r:f.get('r').trim(),e:f.get('e')?f.get('e')+'T23:59+08:00':''})});toast(c+' added')}
   else if(t==='goal')Store.put({['o|'+uid()]:JSON.stringify({s:f.get('s'),m:f.get('m'),e:f.get('e')||'',by:me()})});
   else if(t==='bed'){const w=Math.min(10,Math.max(2,+f.get('w')||6)),h=Math.min(10,Math.max(2,+f.get('h')||5)),id=uid();Store.put({['b|'+id]:JSON.stringify({n:f.get('n').trim()||'Bed',w,h,c:Array(w*h).fill('')})});go('beds',id);return}
   form.reset();render()}

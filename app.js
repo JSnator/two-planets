@@ -25,20 +25,21 @@ function planet(p){const N=ALL.length;let off='',on='',sun='';ALL.forEach(([t,id
 let pq=0;function planets(){if(pq)return;pq=requestAnimationFrame(()=>{pq=0;const e=$('#planets');if(e)e.innerHTML=planet(me())+planet(other())})}
 function sync(){const {s,pending}=Store.status(),w=pending?`, ${pending} change${pending>1?'s':''} waiting`:'';document.querySelectorAll('[data-sync]').forEach(e=>e.textContent={off:'Saved on this device only',connecting:'Connecting',on:pending?'Syncing':'Synced',offline:'Offline'+w,denied:'Database refused access. Check its rules',full:'Storage is full. Changes are not being saved'}[s])}
 
-const TABS={creatures:'Creatures',dishes:'Dishes',flowers:'Flowers',crops:'Crops',neighbors:'Neighbors',items:'Items',daily:'Daily',lists:'Lists',shops:'Shops',today:'Today',cook:'Cook',codes:'Codes',goals:'Goals',beds:'Beds',scan:'Scan'};let X,hush=false;
+const TABS={creatures:'Creatures',dishes:'Dishes',flowers:'Flowers',crops:'Crops',neighbors:'Neighbors',items:'Items',daily:'Daily',lists:'Lists',shops:'Shops',today:'Today',cook:'Cook',codes:'Codes',goals:'Goals',beds:'Beds',scan:'Scan',planner:'Planner'};let X,hush=false;
 /* home screen: every section is an app */
 const jsons=p=>Store.keys(p).map(key=>{try{return[key,JSON.parse(Store.get(key))]}catch{return[key,0]}}).filter(x=>x[1]);
 const APPART={creatures:()=>ICON('c',D.creatures.find(c=>c.id==='clownfish')||D.creatures[0]),dishes:()=>ICON('r',D.dishes.find(d=>/Ramen/.test(d.n))),flowers:()=>ICON('f',BY['mooncycle-rose~pink']),crops:()=>ICON('k',CROPS.find(x=>x.id==='carrot~regular')),
  daily:()=>`<span class="cal"><b>${new Date(day()+'T00:00Z').toLocaleDateString('en',{weekday:'short',timeZone:'UTC'})}</b>${+day().slice(8)}</span>`,...window.PPApps};
 const tally=(t,l)=>`${l.filter(x=>has(me(),t,x.id,'got')).length} of ${l.length}`;
 const openTasks=()=>Store.keys('d|').filter(key=>Store.get(key)&&Store.get(me()+'|'+key,'')!==day()).length;
+const plans=()=>Store.keys('g|plans|').filter(x=>x.split('|').length===3&&!(Store.get(x+'|0','')).includes('"del":1')).length;
 const openBuys=()=>[...jsons('w|'),...jsons('e|')].filter(x=>!x[1].x).length;
 function appBtn(t,sub,n){return `<button class="app" ${t==='settings'?'id="gear"':`data-tab="${t}"`} ${n?`aria-label="${TABS[t]}, ${n} open"`:''}><span class="ico ${t}">${APPART[t]()}${n?`<em>${n>99?'99+':n}</em>`:''}</span><span class="lb">${TABS[t]||'Settings'}</span>${sub?`<small>${sub}</small>`:''}</button>`}
 const clock=()=>serverNow().toISOString().slice(11,16);
 function homeHtml(){return `<div class="phone"><div class="status"><span><b data-clock>${clock()}</b> server time</span><span data-sync></span></div><h1 class="sr">Two Planets</h1><div id="planets"></div>
 ${X.widget()}
-<div class="grid">${appBtn('creatures',tally('c',D.creatures))}${appBtn('dishes',tally('r',D.dishes))}${appBtn('flowers',tally('f',BLOOM))}${appBtn('crops',tally('k',CROPS))}${appBtn('neighbors',`${D.neighbors.filter(n=>n.gift&&Store.get(k(me(),'n',n.id,'gift'),'')===day()).length} of ${D.neighbors.filter(n=>n.gift).length} gifts`)}${appBtn('cook','from your bag')}${appBtn('beds','planner')}${appBtn('goals',`${X.openGoals()} open`)}${appBtn('items',`${Store.keys(me()+'|i|').filter(x=>Store.get(x)).length} tracked`)}${appBtn('scan','screenshots')}${appBtn('codes',`${X.openCodes()} to redeem`)}${appBtn('shops','star codes')}</div>
-<div class="dock">${appBtn('today')}${appBtn('daily','',openTasks())}${appBtn('lists','',openBuys())}${appBtn('settings')}</div></div>`}
+<div class="grid">${appBtn('creatures',tally('c',D.creatures))}${appBtn('dishes',tally('r',D.dishes))}${appBtn('flowers',tally('f',BLOOM))}${appBtn('crops',tally('k',CROPS))}${appBtn('neighbors',`${D.neighbors.filter(n=>n.gift&&Store.get(k(me(),'n',n.id,'gift'),'')===day()).length} of ${D.neighbors.filter(n=>n.gift).length} gifts`)}${appBtn('cook','from your bag')}${appBtn('beds','forecast')}${appBtn('goals',`${X.openGoals()} open`)}${appBtn('items',`${Store.keys(me()+'|i|').filter(x=>Store.get(x)).length} tracked`)}${appBtn('scan','screenshots')}${appBtn('codes',`${X.openCodes()} to redeem`)}${appBtn('shops','star codes')}</div>
+<div class="dock">${appBtn('planner')}${appBtn('daily','',openTasks())}${appBtn('lists','',openBuys())}${appBtn('settings')}</div></div>`}
 /* apps live in the browser history, so the phone's own back button works */
 function show(st,from){const run=()=>{L.tab=st?.tab||'home';F=st?.f?{...st.f}:st?.list?{list:st.list}:{};render();scrollTo(0,0)};
   if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(from){const r=from.getBoundingClientRect();document.documentElement.style.setProperty('--ox',r.left+r.width/2+'px');document.documentElement.style.setProperty('--oy',r.top+r.height/2+'px')}document.documentElement.dataset.move=st?.tab?'in':'out';document.startViewTransition(run)}else run()}
@@ -126,7 +127,7 @@ function render(){document.body.dataset.me=me();document.body.dataset.at=L.tab==
 const relist=()=>{const a=document.activeElement,r=a?.closest?.('#list [data-row]')?.dataset.row,t=a?.dataset?.act;$('#list').innerHTML=listHtml();if(r&&t)document.querySelector(`[data-row="${CSS.escape(r)}"] [data-act=${t}]`)?.focus({preventScroll:true})};
 let tt;function toast(m,undo){const e=$('#toast');e.innerHTML=`<span>${esc(m)}</span>`;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();e.className=''};e.append(b)}e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',undo?9000:3500)}
 
-Store.on((ks,local)=>{X.changed(ks,local);if(L.tab==='home'){const a=document.activeElement,f=a?.dataset?.tab||(a?.id==='gear'?'gear':''),old=$('#planets')?.innerHTML;render();if(old){const w=$('#planets');if(w)w.innerHTML=old}if(f)$(f==='gear'?'#gear':`[data-tab="${f}"]`)?.focus({preventScroll:true});return}
+Store.on((ks,local)=>{X.changed(ks,local);if(L.tab!=='home'&&ks.every(x=>x.startsWith('g|')))return;if(L.tab==='home'){const a=document.activeElement,f=a?.dataset?.tab||(a?.id==='gear'?'gear':''),old=$('#planets')?.innerHTML;render();if(old){const w=$('#planets');if(w)w.innerHTML=old}if(f)$(f==='gear'?'#gear':`[data-tab="${f}"]`)?.focus({preventScroll:true});return}
   if(ks.some(x=>x.startsWith('name|'))||!['creatures','dishes','flowers','crops'].includes(L.tab)){const a=document.activeElement;if(a&&(a.id==='mystar'||a.closest('form.add')&&a.value&&a.name!=='q'))return;const sig=a?.closest?.('[data-n],[data-i],[data-d],[data-j],[data-row]'),y=scrollY;const find=sig&&['n','i','d','j','row'].map(x=>sig.dataset[x]&&`[data-${x}="${CSS.escape(sig.dataset[x])}"]`).find(Boolean),idx=sig?[...sig.querySelectorAll('button,input')].indexOf(a):-1;render();if(find)$(find)?.querySelectorAll('button,input')[idx]?.focus({preventScroll:true});else if(a?.closest?.('#main')){const d=Object.entries(a.dataset||{})[0];if(d)document.querySelector(`#main [data-${d[0]}="${CSS.escape(d[1])}"]`)?.focus({preventScroll:true})}scrollTo(0,y);return}
   if(ks.length>40){relist()}else{const ids=new Set(ks.map(x=>x.split('|').slice(1,3).join('|')));ids.forEach(i=>{const e=document.querySelector(`[data-row="${CSS.escape(i)}"]`);if(!e)return;const t=i[0],x=(t==='c'?D.creatures:t==='r'?D.dishes:t==='f'?BLOOM:CROPS).find(z=>z.id===i.slice(2)),act=e.contains(document.activeElement)&&document.activeElement.dataset.act;e.outerHTML=any(t,x);if(act)document.querySelector(`[data-row="${CSS.escape(i)}"] [data-act=${act}]`)?.focus({preventScroll:true})})}
   const p=$('#prog');if(p)p.outerHTML=progNow()});
@@ -136,7 +137,7 @@ X=window.TPMore({D,FL,CR,BLOOM,BY,CROPS,HUE,ICON,CHECK,esc,$,L,saveL,me,other,nm
 $('#home').onclick=goHome;
 $('#main').addEventListener('toggle',e=>{const o=e.target.dataset?.open;if(o)e.target.open?OPEN.add(o):OPEN.delete(o)},true);
 $('#main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
-  if(b.id==='gear'){settings();return}if(s.tab||s.go){go(s.tab||s.go,undefined,b.querySelector('.ico')||b);return}if(s.list){go('lists',s.list,b);return}
+  if(b.id==='gear'){settings();return}if(s.tab==='planner'){location.href='planner/index.html#app';return}if(s.tab||s.go){go(s.tab||s.go,undefined,b.querySelector('.ico')||b);return}if(s.list){go('lists',s.list,b);return}
   if('up'in s){history.state?.d>1?history.back():show({tab:L.tab});return}
   if(s.rename){const key='l|'+s.rename,o=JSON.parse(Store.get(key)),n=prompt('New name for this list',o.n)?.trim();if(n){Store.put({[key]:JSON.stringify({...o,n:n.slice(0,40)})});render()}return}
   if(s.clear||s.drop){const id=s.clear||s.drop,ks=jsons(id==='glenn'?'w|':'e|'+id+'|').filter(x=>s.drop||x[1].x).map(x=>x[0]);if(s.drop)ks.push('l|'+id);const old=Object.fromEntries(ks.map(x=>[x,Store.get(x)]));Store.put(Object.fromEntries(ks.map(x=>[x,''])));if(s.drop){F={};history.state?.d>1?history.back():render()}toast(s.drop?'List deleted':'Bought items removed',()=>{Store.put(old);render()});return}
@@ -183,7 +184,7 @@ function settings(){const on=Store.connected(),web=location.protocol.startsWith(
 
 let last=day();setInterval(()=>{const c=$('[data-clock]');if(c)c.textContent=clock();if(day()!==last){last=day();if(['home','daily','neighbors','shops','today'].includes(L.tab))render()}},30000);
 const j=location.hash.startsWith('#join=')&&Store.parse(location.hash);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-if(history.state?.tab in TABS){L.tab=history.state.tab;F=history.state.f?{...history.state.f}:history.state.list?{list:history.state.list}:{}}
+if(history.state?.tab in VIEW||history.state?.tab in X.V){L.tab=history.state.tab;F=history.state.f?{...history.state.f}:history.state.list?{list:history.state.list}:{}}
 render();
 if(j&&!(Store.connected()&&Store.code()===btoa(j.url+'|'+j.room).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''))&&(!Store.connected()||confirm('This device already syncs with another tracker. Switch to the new one? Both collections will be merged.'))){joining=j;join()}
 else{Store.start();if(!L.me)welcome()}
