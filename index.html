@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Planets</title>
+<meta name="description" content="A Petit Planet collection tracker for two players">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#DCE4FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1739" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <div class="sky"><button id="gear" class="quiet">Settings</button><p id="sync" role="status"></p></div>
+  <div id="planets"></div>
+</header>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script src="data.js"></script><script src="store.js"></script><script src="app.js"></script>
+</body></html>
